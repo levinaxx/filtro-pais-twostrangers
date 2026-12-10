@@ -1,0 +1,65 @@
+<!doctype html><html><head><meta charset="utf-8"><title>shot</title>
+<script>
+const q = new URLSearchParams(location.search), LG = q.get("lang") || "pt", CENA = q.get("cena") || "1";
+Object.defineProperty(navigator, "language", { get: () => (LG === "pt" ? "pt-BR" : "en-US") });
+const PT = LG === "pt";
+const base = { ligado: true, pularSemPais: true, pulados: 37, minimizado: false, pos: CENA === "1" ? { x: 575, y: 115 } : { x: 575, y: 40 } };
+const cfg = CENA === "1"
+  ? Object.assign(base, { modo: "so", paises: PT ? ["BR", "PT"] : ["US", "GB", "CA"], bloqueados: [],
+      oi: { ligado: true, texto: PT ? "oi! tudo bem? | e aí, tudo certo?" : "hi! how are you? | hey, what's up?" } })
+  : Object.assign(base, { modo: "bloq", paises: PT ? ["BR"] : ["US"], bloqueados: ["IN", "RU", "CN"],
+      oi: { ligado: false, texto: PT ? "oi! tudo bem? | e aí, tudo certo?" : "hi! how are you? | hey, what's up?" } });
+localStorage.setItem("filtroPaisTS", JSON.stringify(cfg));
+</script>
+<script src="../filtro.js"></script>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:"Inter","Segoe UI",system-ui,sans-serif;color:#f5f3ff;
+    background:radial-gradient(70% 90% at 0% 0%,#4c1d95 0%,transparent 60%),radial-gradient(60% 80% at 100% 100%,#0e7490 0%,transparent 60%),radial-gradient(50% 60% at 80% 0%,#9d174d 0%,transparent 60%),#0b0618}
+  .hero{position:absolute;left:70px;top:120px;width:560px}
+  .hero h1{font-size:52px;line-height:1.05;margin:0 0 22px;font-weight:800;letter-spacing:-1.5px}
+  .hero h1 span{background:linear-gradient(90deg,#c4b5fd,#f9a8d4,#fdba74);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{font-size:21px;line-height:1.45;color:#ddd6fe;margin:0 0 26px;opacity:.9}
+  .hero ul{list-style:none;padding:0;margin:0;font-size:19px;color:#ede9fe}
+  .hero li{margin:12px 0;display:flex;gap:12px;align-items:center}
+  .hero li b{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font-size:20px}
+  form.composer{position:absolute;left:-9999px}
+</style></head><body>
+<div class="hero" id="hero"></div>
+<form class="composer"><input class="composer__input" type="text" disabled></form>
+<script>
+const H = PT
+  ? (CENA === "1"
+    ? ["Converse só com <span>quem você quer</span>", "Escolha os países e o resto é pulado sozinho, sem você fazer nada.", [["🌍","Só esses países ou bloquear países"],["⚡","Pula na hora quem não passa"],["💬","Oi automático quando conectar"]]]
+    : ["Bloqueie <span>países</span> com um clique", "Cada aba tem sua própria lista. Ache qualquer país pelo nome.", [["🚫","Aparece todo mundo, menos esses"],["🔎","Busca por nome ou código"],["🖱️","Painel arrastável e minimizável"]]])
+  : (CENA === "1"
+    ? ["Only chat with <span>who you want</span>", "Pick the countries and everyone else gets skipped automatically.", [["🌍","Only these countries, or block countries"],["⚡","Skips instantly whoever doesn't match"],["💬","Auto greeting when you connect"]]]
+    : ["Block <span>countries</span> in one click", "Each tab keeps its own list. Find any country by name.", [["🚫","Everyone shows up, except these"],["🔎","Search by name or code"],["🖱️","Draggable, minimizable panel"]]]);
+const hero = document.getElementById("hero");
+const h1 = document.createElement("h1"); h1.innerHTML = H[0];
+const p = document.createElement("p"); p.textContent = H[1];
+const ul = document.createElement("ul");
+for (const [i, t] of H[2]) { const li = document.createElement("li"); const b = document.createElement("b"); b.textContent = i; li.append(b, t); ul.append(li); }
+hero.append(h1, p, ul);
+
+const ws = new WebSocket("ws://127.0.0.1:1/twostrangers");
+const fire = (o) => ws.dispatchEvent(new MessageEvent("message", { data: JSON.stringify(o) }));
+addEventListener("DOMContentLoaded", () => {
+  const root = document.getElementById("filtro-pais-ts").shadowRoot;
+  const st = document.createElement("style");
+  st.textContent = "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important} .wrap{zoom:1.32}";
+  root.append(st);
+  if (CENA === "1") {
+    fire({ t: "waiting" }); fire({ t: "matched", country: { code: "IN", name: "IN" } });
+    fire({ t: "waiting" }); fire({ t: "matched", country: { code: PT ? "PT" : "GB", name: "" } });
+    // mostra o status como fica depois do oi automático
+    const frase = PT ? "oi! tudo bem?" : "hi! how are you?";
+    const s = root.querySelector(".st"); s.className = "st ok";
+    s.textContent = (PT ? "🎉 conectado: 🇵🇹 Portugal · 💬 \"" : "🎉 connected: 🇬🇧 United Kingdom · 💬 \"") + frase + "\"";
+  } else {
+    fire({ t: "waiting" }); fire({ t: "matched", country: { code: "RU", name: "RU" } });
+    const inp = root.querySelector(".add input"); inp.value = "bang";
+    inp.dispatchEvent(new Event("input"));
+  }
+});
+</script></body></html>
