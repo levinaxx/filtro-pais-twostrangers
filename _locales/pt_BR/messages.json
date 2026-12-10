@@ -1,0 +1,5 @@
+{
+  "nome": { "message": "Filtro de País para TwoStrangers" },
+  "nomeCurto": { "message": "Filtro de País" },
+  "descricao": { "message": "Escolha de quais países quer conversar no TwoStrangers (ou bloqueie países). Pula o resto sozinho e pode mandar um oi automático." }
+}

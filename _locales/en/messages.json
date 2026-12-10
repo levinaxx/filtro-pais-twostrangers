@@ -1,0 +1,5 @@
+{
+  "nome": { "message": "Country Filter for TwoStrangers" },
+  "nomeCurto": { "message": "Country Filter" },
+  "descricao": { "message": "Pick which countries you want to chat with on TwoStrangers (or block countries). Skips everyone else automatically and can send an auto greeting." }
+}
